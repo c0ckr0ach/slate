@@ -14,7 +14,7 @@ export const sessions: ClassSession[] = [
 ];
 export const attendance: AttendanceRecord[] = [
   { id: "a1", student: "Mia Chen", initials: "MC", classroom: "Algebra II", date: "Today, 10:30 AM", status: "present" },
-  { id: "a2", student: "Noah Williams", initials: "NW", classroom: "Algebra II", date: "Today, 10:30 AM", status: "late" },
+  { id: "a2", student: "Noah Williams", initials: "NW", classroom: "Algebra II", date: "Today, 10:30 AM", status: "absent" },
   { id: "a3", student: "Sofia Patel", initials: "SP", classroom: "Organic Chemistry", date: "Today, 9:00 AM", status: "present" },
   { id: "a4", student: "Ethan Brooks", initials: "EB", classroom: "Algebra II", date: "Yesterday, 10:30 AM", status: "absent" },
   { id: "a5", student: "Ava Thompson", initials: "AT", classroom: "Creative Writing", date: "Yesterday, 11:00 AM", status: "present" },

@@ -34,7 +34,7 @@ export interface AttendanceRecord {
   initials: string;
   classroom: string;
   date: string;
-  status: "present" | "late" | "absent";
+  status: "present" | "absent";
 }
 export interface ChatMessage {
   id: string;

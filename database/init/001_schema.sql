@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS attendance_records (
     session_id uuid NOT NULL,
     course_id uuid NOT NULL,
     student_id uuid NOT NULL,
-    status text NOT NULL CHECK (status IN ('present', 'late', 'absent')),
+    status text NOT NULL CHECK (status IN ('present', 'absent')),
     marked_at timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (session_id, student_id),
     FOREIGN KEY (session_id, course_id)

@@ -9,7 +9,7 @@ import { classroomService } from "../services/api";
 
 const students = [
   ["Mia Chen", "MC", "mint", "mia.chen@email.com", "Today, 10:24 AM", "Present"],
-  ["Noah Williams", "NW", "lavender", "noah.w@email.com", "Today, 10:31 AM", "Late"],
+  ["Noah Williams", "NW", "lavender", "noah.w@email.com", "Today, 10:31 AM", "Absent"],
   ["Sofia Patel", "SP", "peach", "sofia.p@email.com", "Today, 10:22 AM", "Present"],
   ["Ethan Brooks", "EB", "butter", "ethan.b@email.com", "Yesterday", "Present"],
   ["Ava Thompson", "AT", "coral", "ava.t@email.com", "Yesterday", "Present"],
