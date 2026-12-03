@@ -1,10 +1,20 @@
 services:
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+    ports:
+      - "0.0.0.0:4000:4000"
+
   postgres:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-classroomlite}
-      POSTGRES_USER: ${POSTGRES_USER:-classroomlite}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in a root .env file}
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"

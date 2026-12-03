@@ -18,6 +18,11 @@ frontend->
     "build": "tsc -b && vite build",
     "preview": "vite preview"
 backend->
+    typescript: ver ~5.7.2
+    node: ver ^22.10.2
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js"
+    env variables ->
+        PORT=4000
+        NODE_ENV=
