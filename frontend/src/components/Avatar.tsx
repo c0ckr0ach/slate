@@ -1,5 +1,3 @@
-import type { User } from "../types";
-
-export default function Avatar({ initials, color = "mint", size = "md", className = "" }: { initials: string; color?: User["color"] | string; size?: "sm" | "md" | "lg"; className?: string }) {
-  return <span className={`avatar avatar-${color} avatar-${size} ${className}`}>{initials}</span>;
+export default function Avatar({ initials, size = "md", className = "" }: { initials: string; color?: string; size?: "sm" | "md" | "lg"; className?: string }) {
+  return <span className={`avatar avatar-${size} ${className}`} aria-hidden="true">{initials}</span>;
 }

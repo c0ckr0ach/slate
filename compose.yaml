@@ -1,10 +1,11 @@
 services:
   frontend:
+    container_name: frontend_app
     build:
       context: ./frontend
     restart: unless-stopped
     ports:
-      - "5173:80"
+      - "80:80"
 
   backend:
     build:
@@ -24,6 +25,7 @@ services:
 
 
   postgres:
+    container_name: database_postgres
     image: postgres:17-alpine
     restart: unless-stopped
     environment:

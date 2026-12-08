@@ -1,26 +1,72 @@
-import { ArrowRight, ArrowUpRight, BookOpen, CalendarDays, Clock3, Plus, Sparkles, Users } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarDays, CheckCheck, Plus, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useApp } from "../context/AppContext";
-import { classroomService, sessionService } from "../services/api";
-import Avatar from "../components/Avatar";
+import { attendanceService, classroomService, sessionService, studentService } from "../services/api";
 import ClassroomCard from "../components/ClassroomCard";
+import EmptyState from "../components/EmptyState";
 import { ErrorState, LoadingState } from "../components/RequestState";
-import StatCard from "../components/StatCard";
 import useResource from "../hooks/useResource";
 
 export default function DashboardPage() {
-  const { user, role } = useApp();
+  const { user } = useApp();
+  const activeUser = user;
   const { data, error, loading, retry } = useResource(async () => {
-    const [classrooms, sessions] = await Promise.all([classroomService.list(), sessionService.list()]);
-    return { classrooms, sessions };
-  });
-  if (loading) return <LoadingState />;
-  if (error || !data) return <ErrorState message={error || "Dashboard data is unavailable."} onRetry={retry} />;
-  const { classrooms, sessions } = data;
-  const nextSession = sessions[0];
-  return <div className="dashboard-page"><div className="welcome-row"><div><div className="welcome-date">MONDAY, NOVEMBER 16, 2026 <span>✳</span></div><h1>{role === "teacher" ? <>Good morning, {user.name.split(" ")[0]} <span>✦</span></> : <>Ready for a new week, {user.name.split(" ")[0]}? <span>✦</span></>}</h1><p>{role === "teacher" ? "Here's what's happening in your classrooms today." : "A little progress each day adds up to big things."}</p></div><button className="button button-dark" onClick={() => role === "teacher" ? window.location.assign("/app/classrooms") : window.location.assign("/app/schedule")}><Plus size={16} />{role === "teacher" ? "New classroom" : "View my schedule"}</button></div>
-    <div className="stat-grid"><StatCard label={role === "teacher" ? "Active classrooms" : "Enrolled classrooms"} value={role === "teacher" ? "03" : "03"} note={<><span className="up-note">↗ 1 new</span> this month</>} icon={<BookOpen size={19} />} tone="mint" /><StatCard label={role === "teacher" ? "Total students" : "Classes attended"} value={role === "teacher" ? "39" : "24"} note={role === "teacher" ? <><span className="up-note">↗ 12%</span> from last month</> : "Across all classrooms"} icon={<Users size={19} />} tone="peach" /><StatCard label="Upcoming sessions" value="04" note="Next one in 45 minutes" icon={<CalendarDays size={19} />} tone="lavender" /><StatCard label="Attendance rate" value="94%" note={<><span className="up-note">↗ 3.2%</span> this month</>} icon={<Sparkles size={19} />} tone="butter" /></div>
-    <div className="dashboard-columns"><section className="main-column"><div className="section-heading"><div><span className="section-kicker">YOUR LITTLE CORNER OF THE INTERNET</span><h2>{role === "teacher" ? "Your classrooms" : "Your learning spaces"}</h2></div><Link to="/app/classrooms" className="text-link">View all <ArrowRight size={15} /></Link></div><div className="classroom-grid">{classrooms.slice(0, 2).map((classroom) => <ClassroomCard key={classroom.id} classroom={classroom} />)}</div><section className="progress-card"><div className="progress-card-copy"><div className="mini-kicker">A MOMENT TO CELEBRATE <span>✳</span></div><h3>{role === "teacher" ? "You're building something good." : "Look how far you’ve come."}</h3><p>{role === "teacher" ? "Your students showed up 94% of the time this month. That’s something to feel good about." : "You’ve shown up for 24 classes this month. Keep that wonderful momentum going."}</p><Link to="/app/attendance" className="text-link">{role === "teacher" ? "View attendance" : "See attendance history"} <ArrowRight size={15} /></Link></div><div className="progress-stamp"><span>✳</span><strong>94<small>%</small></strong><em>SHOWING UP</em></div></section></section>
-    <aside className="right-column"><div className="side-section-heading"><div><span className="section-kicker">ON THE HORIZON</span><h2>Coming up</h2></div><Link to="/app/schedule" aria-label="View schedule"><ArrowUpRight size={17} /></Link></div><div className="upcoming-card"><div className="upcoming-date"><span>MON</span><strong>16</strong></div><div className="upcoming-info"><span className="live-dot" />{nextSession.time}<h3>{nextSession.title}</h3><p>Algebra II · {nextSession.duration}</p><div className="upcoming-avatars"><Avatar initials="OR" color="coral" size="sm" /><Avatar initials="MC" color="mint" size="sm" /><Avatar initials="NW" color="lavender" size="sm" /><span>+15</span></div></div><button className="button button-dark upcoming-join" onClick={() => window.location.assign("/app/live/s1")}>{role === "teacher" ? "Start class" : "Join class"}<ArrowRight size={15} /></button></div><div className="week-card"><div className="side-section-heading"><div><span className="section-kicker">YOUR WEEK, AT A GLANCE</span><h2>November 2026</h2></div><button aria-label="Next month"><ArrowUpRight size={16} /></button></div><div className="week-days">{["M", "T", "W", "T", "F", "S", "S"].map((day, i) => <span key={i}>{day}</span>)}</div><div className="week-dates">{["16", "17", "18", "19", "20", "21", "22"].map((day, i) => <button key={i} className={`${day === "16" ? "selected" : ""} ${[0, 1, 3].includes(i) ? "has-event" : ""}`}>{day}{[0, 1, 3].includes(i) && <i />}</button>)}</div><div className="week-agenda"><span className="agenda-mark" /><div><strong>10:30 AM</strong><p>Algebra II · Quadratic equations</p></div></div><div className="week-agenda"><span className="agenda-mark agenda-peach" /><div><strong>2:00 PM</strong><p>Organic Chemistry · Molecular structures</p></div></div><Link to="/app/schedule" className="text-link week-link">See full schedule <ArrowRight size={14} /></Link></div><div className="tip-card"><Clock3 size={16} /><p><strong>A little reminder</strong><br />Your next class starts in 45 minutes.</p><button aria-label="Dismiss reminder">×</button></div></aside></div>
-  </div>;
+    if (!activeUser) return null;
+    const [courses, sessions, attendance, students] = await Promise.all([
+      classroomService.list(activeUser),
+      sessionService.list(activeUser),
+      attendanceService.list(activeUser),
+      activeUser.role === "teacher" ? studentService.list(activeUser.id) : Promise.resolve([]),
+    ]);
+    return { courses, sessions, attendance, students };
+  }, [activeUser?.id]);
+
+  if (loading) return <LoadingState label="Loading your Slate workspace..." />;
+  if (error || !data) return <ErrorState message={error || "Workspace data is unavailable."} onRetry={retry} />;
+
+  const nextSession = data.sessions.find((session) => session.status !== "completed");
+  const present = data.attendance.filter((record) => record.status === "present").length;
+  const attendanceRate = data.attendance.length ? `${Math.round((present / data.attendance.length) * 100)}%` : "—";
+  const stats = activeUser?.role === "teacher"
+    ? [
+      { label: "Courses taught", value: data.courses.length, icon: <BookOpen size={17} /> },
+      { label: "Enrolled students", value: new Set(data.students.map((student) => student.id)).size, icon: <Users size={17} /> },
+      { label: "Scheduled classes", value: data.sessions.length, icon: <CalendarDays size={17} /> },
+      { label: "Attendance recorded", value: attendanceRate, icon: <CheckCheck size={17} /> },
+    ]
+    : [
+      { label: "Courses enrolled", value: data.courses.length, icon: <BookOpen size={17} /> },
+      { label: "Upcoming classes", value: data.sessions.filter((session) => session.status === "upcoming").length, icon: <CalendarDays size={17} /> },
+      { label: "Classes recorded", value: data.attendance.length, icon: <CheckCheck size={17} /> },
+      { label: "Attendance", value: attendanceRate, icon: <Users size={17} /> },
+    ];
+
+  return (
+    <div className="page-stack">
+      <section className="welcome-row">
+        <div><span className="welcome-date">YOUR SPACE / {activeUser?.role?.toUpperCase()}</span><h1>Welcome, {activeUser?.name.split(" ")[0]}.</h1><p>Your courses and classes, all in one place.</p></div>
+        {activeUser?.role === "teacher" && <Link className="button button-blue" to="/app/classrooms"><Plus size={16} />New course</Link>}
+      </section>
+      <section className="stat-grid" aria-label="Workspace summary">
+        {stats.map((stat) => <article className="stat-card" key={stat.label}><span className="stat-icon">{stat.icon}</span><span className="stat-label">{stat.label}</span><strong className="stat-value">{stat.value}</strong></article>)}
+      </section>
+      <div className="dashboard-columns">
+        <section>
+          <div className="section-heading"><div><span className="section-kicker">LIBRARY</span><h2>{activeUser?.role === "teacher" ? "Courses you teach" : "Your courses"}</h2></div><Link to="/app/classrooms" className="text-link">All courses <ArrowRight size={15} /></Link></div>
+          {data.courses.length
+            ? <div className="course-list">{data.courses.slice(0, 4).map((course, index) => <ClassroomCard key={course.id} classroom={course} index={index} />)}</div>
+            : <EmptyState icon={<BookOpen size={21} />} title="No courses yet" description={activeUser?.role === "teacher" ? "Create a course to start building your teaching space." : "Join a course with its code to see it here."} action={<Link className="button button-outline" to="/app/classrooms">{activeUser?.role === "teacher" ? "Create a course" : "Browse my courses"}</Link>} />}
+        </section>
+        <aside className="side-column">
+          <div className="section-heading"><div><span className="section-kicker">NEXT UP</span><h2>Class schedule</h2></div><Link to="/app/schedule" aria-label="View schedule"><ArrowRight size={15} /></Link></div>
+          {nextSession ? <article className="next-session">
+            <span className="session-date">{new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" }).format(new Date(nextSession.startsAt))}</span>
+            <div className="session-details"><span className={`status-mark ${nextSession.status}`} />{nextSession.status.toUpperCase()}<h3>{nextSession.title}</h3><p>{nextSession.classroomTitle}</p><time>{new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date(nextSession.startsAt))}</time></div>
+            <Link to={`/app/live/${nextSession.id}`} className="button button-outline">Open class <ArrowRight size={14} /></Link>
+          </article> : <EmptyState icon={<CalendarDays size={20} />} title="Nothing scheduled" description="Your upcoming classes will appear here when sessions are added." action={activeUser?.role === "teacher" ? <Link className="text-link" to="/app/schedule">Schedule a class <ArrowRight size={14} /></Link> : undefined} />}
+          <div className="workspace-note"><span>SLATE NOTE</span><p>Clear lists. Real progress. One class at a time.</p></div>
+        </aside>
+      </div>
+    </div>
+  );
 }

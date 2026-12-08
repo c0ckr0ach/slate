@@ -1,15 +1,45 @@
-import { ArrowRight, ArrowUpRight, Check, CirclePlay, GraduationCap, Menu, Sparkles, X } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarDays, CheckCheck, GraduationCap } from "lucide-react";
 import { Link } from "react-router-dom";
-import { useState } from "react";
 
 export default function LandingPage() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  return <div className="landing-page"><nav className="landing-nav"><Link to="/" className="landing-brand"><span className="brand-mark"><GraduationCap size={21} /></span>classroom<span>lite</span></Link><button className="landing-menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X size={20} /> : <Menu size={20} />}</button><div className={`landing-links ${menuOpen ? "landing-links-open" : ""}`}><a href="#why" onClick={() => setMenuOpen(false)}>Why ClassroomLite</a><a href="#how" onClick={() => setMenuOpen(false)}>How it works</a><a href="#stories" onClick={() => setMenuOpen(false)}>Our community</a><Link to="/login" className="nav-login">Log in</Link><Link to="/register" className="button button-dark nav-cta">Get started <ArrowUpRight size={15} /></Link></div></nav>
-    <section className="hero-section"><div className="hero-copy"><div className="eyebrow"><span className="eyebrow-dot" /> A little more human, a lot more learning</div><h1>Make room<br />to <em>learn.</em></h1><p className="hero-description">The online classroom that gives independent teachers more time to teach — and students more space to grow.</p><div className="hero-actions"><Link to="/register" className="button button-dark">Start teaching for free <ArrowRight size={17} /></Link><a href="#how" className="watch-link"><span><CirclePlay size={18} /></span> See how it works</a></div><div className="hero-proof"><div className="proof-avatars"><span>JM</span><span>AK</span><span>SR</span><span>+</span></div><div><strong>Made for the ones who teach</strong><small>Join 2,400+ independent educators</small></div></div></div>
-    <div className="hero-art"><div className="hero-orbit orbit-one" /><div className="hero-orbit orbit-two" /><div className="hero-sun"><span>✳</span></div><div className="floating-note note-top"><span className="note-icon">✦</span><div><strong>A small class.</strong><small>A big difference.</small></div></div><div className="floating-note note-bottom"><span className="note-check"><Check size={16} /></span><div><strong>You're all set!</strong><small>Your class is ready to go</small></div></div><div className="hero-art-title">A space of your own<br /><span>to do your best work.</span></div><div className="hero-petal petal-a" /><div className="hero-petal petal-b" /><div className="hero-petal petal-c" /><div className="art-caption">A better kind of classroom <span>↗</span></div></div></section>
-    <section className="trust-strip"><span>MADE FOR SMALL, MIGHTY CLASSROOMS</span><div><strong>5–40</strong> students, just right</div><div><strong>100%</strong> teacher-led</div><div><strong>∞</strong> room to grow</div></section>
-    <section className="why-section" id="why"><div className="section-kicker"><Sparkles size={14} /> THE CLASSROOM, REIMAGINED</div><h2>All the good stuff.<br /><span>None of the noise.</span></h2><p>Everything you need to bring people together, teach with intention, and make progress you can actually see.</p><div className="feature-grid"><article className="feature-card"><div className="feature-number">01</div><div className="feature-icon feature-mint"><GraduationCap size={21} /></div><h3>Your room, your rules</h3><p>Create a focused space for every subject, with the people and resources that matter.</p><a href="#how">Explore classrooms <ArrowUpRight size={15} /></a></article><article className="feature-card"><div className="feature-number">02</div><div className="feature-icon feature-peach"><CirclePlay size={20} /></div><h3>Teaching, together</h3><p>Live sessions that feel personal, whether it's your first lesson or your hundredth.</p><a href="#how">See live learning <ArrowUpRight size={15} /></a></article><article className="feature-card"><div className="feature-number">03</div><div className="feature-icon feature-lavender"><Check size={21} /></div><h3>Progress worth noticing</h3><p>Keep attendance and class momentum in one calm, clear place.</p><a href="#how">Discover more <ArrowUpRight size={15} /></a></article></div></section>
-    <section className="landing-cta" id="how"><span className="cta-star">✳</span><div><span className="section-kicker">GOOD THINGS START SMALL</span><h2>Your next great class<br />is one click away.</h2><p>Free to start. A joy to teach with.</p><Link to="/register" className="button button-light">Find your classroom <ArrowRight size={16} /></Link></div><span className="cta-decoration">✳</span></section>
-    <footer className="landing-footer" id="stories"><Link to="/" className="landing-brand"><span className="brand-mark"><GraduationCap size={20} /></span>classroom<span>lite</span></Link><span>Made for learning, wherever you are.</span><span>© 2026 ClassroomLite</span></footer>
-  </div>;
+  return (
+    <div className="landing-page">
+      <header className="landing-nav">
+        <Link to="/" className="landing-brand"><span className="brand-mark"><GraduationCap size={19} /></span>slate</Link>
+        <nav className="landing-links">
+          <a href="#about">About</a>
+          <Link to="/login">Log in</Link>
+          <Link to="/register" className="button button-blue">Create account <ArrowRight size={15} /></Link>
+        </nav>
+      </header>
+      <main>
+        <section className="hero-section">
+          <div className="hero-copy">
+            <span className="eyebrow"><i /> A calmer space to learn</span>
+            <h1>Make room<br />for <span>learning.</span></h1>
+            <p className="hero-description">Slate brings courses, class schedules, and attendance into one clear space for teachers and students.</p>
+            <div className="hero-actions">
+              <Link to="/register" className="button button-blue">Get started <ArrowRight size={16} /></Link>
+              <Link to="/login" className="text-link">I already have an account</Link>
+            </div>
+          </div>
+          <div className="hero-board" aria-label="Slate learning workspace preview">
+            <div className="board-top"><span>SLATE / WORKSPACE</span><span className="board-status"><i /> READY</span></div>
+            <div className="board-title">Today, in focus</div>
+            <div className="board-row"><span className="board-icon"><BookOpen size={17} /></span><div><strong>Courses</strong><small>One place for every subject</small></div><span className="board-arrow">01</span></div>
+            <div className="board-row"><span className="board-icon"><CalendarDays size={17} /></span><div><strong>Class schedule</strong><small>Know what comes next</small></div><span className="board-arrow">02</span></div>
+            <div className="board-row"><span className="board-icon"><CheckCheck size={17} /></span><div><strong>Attendance</strong><small>Keep a clear record</small></div><span className="board-arrow">03</span></div>
+            <div className="board-index">LESS NOISE. MORE LEARNING.</div>
+          </div>
+        </section>
+        <section className="landing-note" id="about">
+          <span className="section-kicker">BUILT FOR THE CLASSROOM</span>
+          <h2>Simple tools.<br /><span>Clear headspace.</span></h2>
+          <p>Teachers can create courses, plan sessions, and record attendance. Students can find their courses and see their schedule and attendance history.</p>
+          <Link to="/register" className="text-link">Set up your Slate account <ArrowRight size={15} /></Link>
+        </section>
+      </main>
+      <footer className="landing-footer"><Link to="/" className="landing-brand"><span className="brand-mark"><GraduationCap size={17} /></span>slate</Link><span>A focused space for teaching and learning.</span></footer>
+    </div>
+  );
 }

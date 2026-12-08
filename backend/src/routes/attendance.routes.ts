@@ -5,7 +5,7 @@ const router = Router();
 
 router.get("/", async (request, response, next) => {
   try {
-    const { courseId, sessionId, studentId } = request.query;
+    const { courseId, sessionId, studentId, teacherId } = request.query;
     const filters: string[] = [];
     const values: string[] = [];
     if (typeof courseId === "string") {
@@ -20,9 +20,14 @@ router.get("/", async (request, response, next) => {
       values.push(studentId);
       filters.push(`ar.student_id = $${values.length}`);
     }
+    if (typeof teacherId === "string") {
+      values.push(teacherId);
+      filters.push(`c.teacher_id = $${values.length}`);
+    }
 
     const result = await query(
-      `SELECT ar.*, u.name AS student_name, c.title AS course_title, s.title AS session_title
+      `SELECT ar.*, u.name AS student_name, c.title AS course_title,
+              s.title AS session_title, s.starts_at
        FROM attendance_records ar
        JOIN users u ON u.id = ar.student_id
        JOIN courses c ON c.id = ar.course_id

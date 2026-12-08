@@ -1,6 +1,6 @@
-# ClassroomLite
+# Slate
 
-A responsive classroom platform with a React + TypeScript frontend and an Express + TypeScript API backed by PostgreSQL.
+Slate is a classroom platform with a React + TypeScript frontend, an Express + TypeScript API, and PostgreSQL-backed accounts, courses, enrollments, class sessions, and attendance.
 
 ## Requirements
 
@@ -35,7 +35,7 @@ npm install
 npm run dev
 ```
 
-Open the Vite URL (usually `http://localhost:5173`). The landing page links to demo registration/login. Use the role selector in the app header to preview either experience; demo account data is stored locally in the browser.
+For local development, open the Vite URL (usually `http://localhost:5173`). The frontend sends API requests through the Vite proxy to the backend at `http://localhost:4000`. Register or log in with a database-backed teacher or student account.
 
 Build the frontend with `npm run build`.
 
@@ -58,7 +58,7 @@ Build and run the compiled server with `npm run build` and `npm start`.
 
 ## Project layout
 
-- `frontend/` — Vite app, reusable UI, page routes, mock services, and shared TypeScript types.
-- `backend/` — Express server, environment configuration, versioned placeholder routes, and error middleware.
+- `frontend/` — Vite app, Slate interface, database-backed API client, page routes, and shared TypeScript types.
+- `backend/` — Express server, PostgreSQL access, authentication, and course, session, enrollment, and attendance routes.
 
-The frontend service layer is intentionally isolated so its in-memory mock implementations can later be replaced with API calls.
+In Docker Compose, Nginx serves the production frontend and proxies `/api/` requests to the backend service.

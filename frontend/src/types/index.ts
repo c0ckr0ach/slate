@@ -1,46 +1,49 @@
 export type UserRole = "teacher" | "student";
+
 export interface User {
   id: string;
   name: string;
   email: string;
   role: UserRole;
   initials: string;
-  color: string;
 }
+
 export interface Classroom {
   id: string;
   title: string;
   subject: string;
   code: string;
-  teacher: string;
+  teacherId: string;
+  teacherName: string;
   students: number;
-  color: string;
-  nextClass: string;
-  progress: number;
+  createdAt: string;
 }
+
 export interface ClassSession {
   id: string;
   classroomId: string;
+  classroomTitle: string;
   title: string;
-  date: string;
-  time: string;
-  duration: string;
-  students: number;
+  startsAt: string;
+  endsAt: string;
   status: "upcoming" | "live" | "completed";
+  students: number;
 }
+
 export interface AttendanceRecord {
-  id: string;
+  sessionId: string;
+  courseId: string;
+  studentId: string;
   student: string;
-  initials: string;
   classroom: string;
+  session: string;
   date: string;
   status: "present" | "absent";
 }
-export interface ChatMessage {
+
+export interface EnrolledStudent {
   id: string;
-  sender: string;
-  initials: string;
-  text: string;
-  time: string;
-  color: string;
+  name: string;
+  email: string;
+  classroom: string;
 }

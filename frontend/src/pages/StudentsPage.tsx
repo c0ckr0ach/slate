@@ -1,16 +1,32 @@
-import { Download, Search, Users } from "lucide-react";
+import { Search, Users } from "lucide-react";
 import { useMemo, useState } from "react";
-import Avatar from "../components/Avatar";
 import EmptyState from "../components/EmptyState";
 import { ErrorState, LoadingState } from "../components/RequestState";
-import { attendanceService } from "../services/api";
+import { useApp } from "../context/AppContext";
 import useResource from "../hooks/useResource";
+import { studentService } from "../services/api";
 
 export default function StudentsPage() {
-  const [query, setQuery] = useState("");
-  const { data: attendance, error, loading, retry } = useResource(attendanceService.list);
-  const students = useMemo(() => (attendance || []).filter((record) => `${record.student} ${record.classroom}`.toLowerCase().includes(query.toLowerCase())).filter((record, index, list) => list.findIndex((item) => item.student === record.student) === index), [attendance, query]);
-  if (loading) return <LoadingState label="Loading your students..." />;
-  if (error) return <ErrorState message={error} onRetry={retry} />;
-  return <div className="dashboard-page"><div className="welcome-row page-title-row"><div><div className="welcome-date">YOUR CLASS COMMUNITY <span>✳</span></div><h1>Students</h1><p>All the lovely people learning in your classrooms.</p></div><button className="button button-outline" onClick={() => window.alert("Student export is a demo interaction.")}><Download size={15} />Export list</button></div><div className="list-toolbar"><div className="list-search"><Search size={17} /><input placeholder="Find a student..." value={query} onChange={(event) => setQuery(event.target.value)} /></div><span className="results-count">{students.length} students</span></div>{students.length ? <div className="student-directory">{students.map((student, index) => <article key={student.id} className="directory-card"><Avatar initials={student.initials} color={["mint", "lavender", "peach", "butter", "coral"][index % 5]} size="lg" /><div><h3>{student.student}</h3><p>Learning in {student.classroom}</p><span>Last active {student.date}</span></div><span className={`attendance-pill ${student.status}`}>{student.status}</span></article>)}</div> : <EmptyState icon={<Users size={23} />} title="No students found" description="Try searching for a different student or classroom." />}</div>;
+  const { user } = useApp();
+  const [search, setSearch] = useState("");
+  const { data: students, error, loading, retry } = useResource(
+    () => user ? studentService.list(user.id) : Promise.resolve([]),
+    [user?.id],
+  );
+  const visible = useMemo(() => (students ?? []).filter((student) =>
+    `${student.name} ${student.email} ${student.classroom}`.toLowerCase().includes(search.toLowerCase()),
+  ), [students, search]);
+
+  if (loading) return <LoadingState label="Loading students..." />;
+  if (error || !students) return <ErrorState message={error || "Student list is unavailable."} onRetry={retry} />;
+
+  return (
+    <div className="page-stack">
+      <section className="welcome-row"><div><span className="welcome-date">TEACHING SPACE / ROSTER</span><h1>Students.</h1><p>Students enrolled in your courses, from the database.</p></div><span className="count-chip">{students.length} records</span></section>
+      <div className="list-toolbar"><label className="list-search"><Search size={16} /><input placeholder="Search students or courses" value={search} onChange={(event) => setSearch(event.target.value)} /></label><span className="results-count">{visible.length} results</span></div>
+      {visible.length
+        ? <div className="panel plain-list">{visible.map((student) => <article className="list-row student-list-row" key={`${student.id}-${student.classroom}`}><span className="avatar">{student.name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase()}</span><div><strong>{student.name}</strong><small>{student.email}</small></div><span className="row-context">{student.classroom}</span></article>)}</div>
+        : <EmptyState icon={<Users size={20} />} title={search ? "No matching students" : "No enrolled students"} description={search ? "Try another name, email, or course." : "Students will appear here after joining one of your courses."} />}
+    </div>
+  );
 }

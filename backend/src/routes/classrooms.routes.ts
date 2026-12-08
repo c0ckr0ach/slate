@@ -5,17 +5,62 @@ const router = Router();
 
 router.get("/", async (request, response, next) => {
   try {
-    const { teacherId } = request.query;
-    const values = typeof teacherId === "string" ? [teacherId] : [];
+    const { teacherId, studentId } = request.query;
+    const userId = typeof teacherId === "string" ? teacherId : typeof studentId === "string" ? studentId : undefined;
+    const filter = typeof teacherId === "string"
+      ? "c.teacher_id = $1"
+      : typeof studentId === "string"
+        ? "c.id IN (SELECT course_id FROM course_enrollments WHERE student_id = $1 AND withdrawn_at IS NULL)"
+        : undefined;
     const result = await query(
-      `SELECT c.*, u.name AS teacher_name
+      `SELECT c.*, u.name AS teacher_name,
+              (SELECT COUNT(*)::int FROM course_enrollments ce
+               WHERE ce.course_id = c.id AND ce.withdrawn_at IS NULL) AS student_count
        FROM courses c
        JOIN users u ON u.id = c.teacher_id
-       ${typeof teacherId === "string" ? "WHERE c.teacher_id = $1" : ""}
+       ${filter ? `WHERE ${filter}` : ""}
        ORDER BY c.created_at DESC`,
-      values,
+      userId ? [userId] : [],
     );
     response.json({ courses: result.rows });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get("/:courseId", async (request, response, next) => {
+  try {
+    const result = await query(
+      `SELECT c.*, u.name AS teacher_name,
+              (SELECT COUNT(*)::int FROM course_enrollments ce
+               WHERE ce.course_id = c.id AND ce.withdrawn_at IS NULL) AS student_count
+       FROM courses c
+       JOIN users u ON u.id = c.teacher_id
+       WHERE c.id = $1`,
+      [request.params.courseId],
+    );
+    if (!result.rows[0]) {
+      response.status(404).json({ error: { message: "Course not found" } });
+      return;
+    }
+    response.json({ course: result.rows[0] });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get("/:courseId/students", async (request, response, next) => {
+  try {
+    const result = await query(
+      `SELECT u.id, u.name, u.email, c.title AS course_title
+       FROM course_enrollments ce
+       JOIN users u ON u.id = ce.student_id
+       JOIN courses c ON c.id = ce.course_id
+       WHERE ce.course_id = $1 AND ce.withdrawn_at IS NULL
+       ORDER BY u.name`,
+      [request.params.courseId],
+    );
+    response.json({ students: result.rows });
   } catch (error) {
     next(error);
   }
@@ -45,6 +90,31 @@ router.post("/", async (request, response, next) => {
       response.status(409).json({ error: { message: "A course with this code already exists" } });
       return;
     }
+    next(error);
+  }
+});
+
+router.post("/enroll", async (request, response, next) => {
+  try {
+    const { code, studentId } = request.body as { code?: string; studentId?: string };
+    if (!code?.trim() || !studentId) {
+      response.status(400).json({ error: { message: "Course code and studentId are required" } });
+      return;
+    }
+    const result = await query(
+      `INSERT INTO course_enrollments (course_id, student_id)
+       SELECT id, $2 FROM courses WHERE upper(code) = upper($1)
+       ON CONFLICT (course_id, student_id)
+       DO UPDATE SET withdrawn_at = NULL
+       RETURNING course_id`,
+      [code.trim(), studentId],
+    );
+    if (!result.rows[0]) {
+      response.status(404).json({ error: { message: "No course matches that code" } });
+      return;
+    }
+    response.status(201).json({ courseId: result.rows[0].course_id });
+  } catch (error) {
     next(error);
   }
 });
