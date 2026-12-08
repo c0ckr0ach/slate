@@ -1,5 +1,6 @@
 import cors from "cors";
 import express from "express";
+import { pool } from "./config/database.js";
 import { env } from "./config/env.js";
 import errorHandler from "./middleware/errorHandler.js";
 import attendanceRoutes from "./routes/attendance.routes.js";
@@ -14,8 +15,23 @@ const api = express.Router();
 app.use(cors());
 app.use(express.json());
 
-app.get("/health", (_request, response) => {
-  response.json({ status: "ok", service: "classroomlite-api", environment: env.nodeEnv });
+app.get("/health", async (_request, response) => {
+  try {
+    await pool.query("SELECT 1");
+    response.json({
+      status: "ok",
+      service: "classroomlite-api",
+      environment: env.nodeEnv,
+      database: "connected",
+    });
+  } catch {
+    response.status(503).json({
+      status: "degraded",
+      service: "classroomlite-api",
+      environment: env.nodeEnv,
+      database: "disconnected",
+    });
+  }
 });
 
 api.use("/auth", authRoutes);

@@ -2,11 +2,14 @@ CREATE TABLE IF NOT EXISTS users (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     name text NOT NULL,
     email text NOT NULL UNIQUE,
+    password_hash text NOT NULL DEFAULT '',
     role text NOT NULL CHECK (role IN ('teacher', 'student')),
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now(),
     UNIQUE (id, role)
 );
+ALTER TABLE users
+    ADD COLUMN IF NOT EXISTS password_hash text NOT NULL DEFAULT '';
 
 CREATE TABLE IF NOT EXISTS courses (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

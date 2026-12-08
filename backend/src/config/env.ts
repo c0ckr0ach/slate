@@ -8,4 +8,5 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 export const env = {
   port,
   nodeEnv: process.env.NODE_ENV ?? "development",
+  databaseUrl: process.env.DATABASE_URL,
 };

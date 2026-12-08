@@ -1,6 +1,6 @@
 # ClassroomLite
 
-A responsive classroom platform foundation with a React + TypeScript frontend and a separate Express + TypeScript API scaffold. The frontend uses local mock data and mock authentication. PostgreSQL is available through Docker Compose, but the API is not yet connected to it; production authentication and real-time/video infrastructure are not included.
+A responsive classroom platform with a React + TypeScript frontend and an Express + TypeScript API backed by PostgreSQL.
 
 ## Requirements
 
@@ -39,7 +39,7 @@ Open the Vite URL (usually `http://localhost:5173`). The landing page links to d
 
 Build the frontend with `npm run build`.
 
-## Backend scaffold
+## Backend
 
 In another terminal:
 
@@ -50,7 +50,9 @@ Copy-Item .env.example .env
 npm run dev
 ```
 
-The API listens on `http://localhost:4000` by default. `GET /health` returns the service status. API route placeholders are mounted under `/api/v1` and respond with `501 Not Implemented` until backend logic is added.
+The API listens at `http://localhost:4000` by default. `GET /health` checks both the API and PostgreSQL connection. The database-backed API is mounted under `/api/v1`.
+
+Authentication endpoints use `POST /api/v1/auth/register` and `POST /api/v1/auth/login`. Course, enrollment, session, and attendance operations are available through `/api/v1/classrooms`, `/api/v1/sessions`, `/api/v1/attendance`, and `/api/v1/users/:id/...`.
 
 Build and run the compiled server with `npm run build` and `npm start`.
 

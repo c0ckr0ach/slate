@@ -2,12 +2,19 @@ services:
   backend:
     build:
       context: ./backend
+    container_name: backend_api
     restart: unless-stopped
     environment:
       NODE_ENV: production
-      PORT: 4000
+      PORT: ${PORT:-4000}
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:${POSTGRES_PORT:-5432}/${POSTGRES_DB}
     ports:
       - "0.0.0.0:4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+
 
   postgres:
     image: postgres:17-alpine
