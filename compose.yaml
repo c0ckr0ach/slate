@@ -1,6 +1,5 @@
 services:
   frontend:
-    container_name: frontend_app
     build:
       context: ./frontend
     restart: unless-stopped
@@ -10,14 +9,13 @@ services:
   backend:
     build:
       context: ./backend
-    container_name: backend_api
     restart: unless-stopped
     environment:
       NODE_ENV: production
       PORT: ${PORT:-4000}
-      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:${POSTGRES_PORT:-5432}/${POSTGRES_DB}
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
     ports:
-      - "0.0.0.0:4000:4000"
+      - "127.0.0.1:4000:4000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -25,7 +23,6 @@ services:
 
 
   postgres:
-    container_name: database_postgres
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
@@ -33,7 +30,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in a root .env file}
     ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./database/init:/docker-entrypoint-initdb.d:ro
