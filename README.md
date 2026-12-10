@@ -4,7 +4,7 @@ Slate is a classroom platform with a React + TypeScript frontend, an Express + T
 
 ## Requirements
 
-- Node.js 20 or newer
+- Node.js 26 or newer
 - npm
 - Docker Desktop with Docker Compose
 
