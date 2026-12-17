@@ -1,0 +1,19 @@
+"Name": "slate-frontend-1",
+"EndpointID": "339fc1eddef01f721ea78a3807dc66f063d0956b9cb7335751908369a764a2c1",
+"MacAddress": "22:88:cd:c0:c8:0f",
+"IPv4Address": "172.19.0.4/16",
+"IPv6Address": ""
+            
+            
+"Name": "slate-backend-1",
+"EndpointID": "7f7cbb57873be448f162d40e9d3ab0c39db8c629d34c365a4e00e91785150a86",
+"MacAddress": "72:25:02:67:13:b2",
+"IPv4Address": "172.19.0.2/16",
+"IPv6Address": ""
+            
+            
+"Name": "slate-postgres-1",
+"EndpointID": "885070d5e48347c65ae9501266a37399f9d7857a8fe1203d49695d5690c1a349",
+"MacAddress": "e6:2a:b0:0f:bb:4b",
+"IPv4Address": "172.19.0.3/16",
+"IPv6Address": ""

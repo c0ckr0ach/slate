@@ -5,6 +5,10 @@ services:
     restart: unless-stopped
     ports:
       - "80:80"
+    networks:
+      - frontend_network
+    depends_on:
+      - backend
     logging:
       driver: json-file
       options:
@@ -21,6 +25,9 @@ services:
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
     ports:
       - "127.0.0.1:4000:4000"
+    networks:
+      - frontend_network
+      - backend_network
     depends_on:
       postgres:
         condition: service_healthy
@@ -30,6 +37,8 @@ services:
   postgres:
     image: postgres:17-alpine
     restart: unless-stopped
+    networks:
+      - backend_network
     logging:
       driver: json-file
       options:
@@ -39,8 +48,6 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in a root .env file}
-    ports:
-      - "127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./database/init:/docker-entrypoint-initdb.d:ro
@@ -50,6 +57,13 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
+
+networks:
+  frontend_network:
+    driver: bridge
+  backend_network:
+    driver: bridge
+    internal: true
 
 volumes:
   postgres_data:
